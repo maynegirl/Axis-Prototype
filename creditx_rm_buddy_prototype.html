@@ -1,0 +1,571 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --axis-red: #97144D;
+  --axis-red-dark: #6E0E38;
+  --axis-red-light: #F5E6ED;
+  --axis-pink: #ED1164;
+  --axis-navy: #1A1A2E;
+  --axis-dark: #12112B;
+  --axis-gray: #F4F4F6;
+  --axis-border: #E2E2EA;
+  --axis-text: #1A1A2E;
+  --axis-muted: #6B6B80;
+  --axis-white: #FFFFFF;
+  --axis-green: #1A8754;
+  --axis-amber: #C96A00;
+}
+body { background: var(--color-background-tertiary, #f9f9f9); }
+.app-shell {
+  background: var(--axis-white);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 0.5px solid var(--color-border-tertiary);
+  font-family: var(--font-sans, 'Inter', sans-serif);
+  max-width: 680px;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+}
+.top-bar {
+  background: var(--axis-red);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.top-bar-left { display: flex; align-items: center; gap: 10px; }
+.axis-logo {
+  background: var(--axis-white);
+  color: var(--axis-red);
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+}
+.top-bar-title { color: var(--axis-white); font-size: 14px; font-weight: 500; }
+.top-bar-sub { color: rgba(255,255,255,0.75); font-size: 11px; margin-top: 1px; }
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #4ADE80; border: 1.5px solid rgba(255,255,255,0.5);
+}
+.nav-tabs {
+  display: flex;
+  background: var(--axis-dark);
+  padding: 0 16px;
+}
+.nav-tab {
+  padding: 10px 14px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.nav-tab.active { color: #fff; border-bottom-color: var(--axis-pink); }
+.nav-tab:hover:not(.active) { color: rgba(255,255,255,0.8); }
+.content-area { flex: 1; overflow: auto; }
+.screen { display: none; padding: 16px; }
+.screen.active { display: block; }
+
+.digest-header {
+  background: var(--axis-red);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  color: var(--axis-white);
+}
+.digest-date { font-size: 11px; opacity: 0.75; }
+.digest-title { font-size: 16px; font-weight: 500; margin-top: 2px; }
+.digest-subtitle { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+
+.alert-cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.alert-card {
+  background: var(--axis-white);
+  border: 0.5px solid var(--axis-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.alert-card:hover { border-color: var(--axis-red); }
+.alert-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 16px;
+}
+.alert-icon.red { background: var(--axis-red-light); }
+.alert-icon.amber { background: #FFF3E0; }
+.alert-icon.green { background: #E8F5E9; }
+.alert-body { flex: 1; }
+.alert-name { font-size: 13px; font-weight: 500; color: var(--axis-text); }
+.alert-detail { font-size: 12px; color: var(--axis-muted); margin-top: 2px; }
+.alert-badge {
+  font-size: 10px; font-weight: 500;
+  padding: 3px 8px; border-radius: 20px;
+}
+.badge-red { background: var(--axis-red-light); color: var(--axis-red); }
+.badge-amber { background: #FFF3E0; color: var(--axis-amber); }
+.badge-green { background: #E8F5E9; color: var(--axis-green); }
+
+.script-card {
+  background: var(--axis-white);
+  border: 0.5px solid var(--axis-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.script-header {
+  background: var(--axis-red-light);
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.script-header-text { font-size: 12px; font-weight: 500; color: var(--axis-red); }
+.script-body { padding: 14px; }
+.script-lang-pills { display: flex; gap: 6px; margin-bottom: 10px; }
+.lang-pill {
+  font-size: 11px; padding: 3px 10px;
+  border-radius: 20px; border: 0.5px solid var(--axis-border);
+  cursor: pointer; color: var(--axis-muted);
+}
+.lang-pill.active { background: var(--axis-red); color: var(--axis-white); border-color: var(--axis-red); }
+.script-text {
+  background: var(--axis-gray);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--axis-text);
+  line-height: 1.6;
+  font-style: italic;
+  margin-bottom: 10px;
+}
+.script-why {
+  font-size: 11px; color: var(--axis-muted);
+  background: var(--axis-gray);
+  border-radius: 6px; padding: 8px 10px;
+  margin-bottom: 10px;
+}
+.script-actions { display: flex; gap: 8px; }
+.btn-primary {
+  background: var(--axis-red); color: var(--axis-white);
+  border: none; border-radius: 8px;
+  padding: 8px 14px; font-size: 12px; font-weight: 500;
+  cursor: pointer; flex: 1; text-align: center;
+}
+.btn-secondary {
+  background: var(--axis-white); color: var(--axis-red);
+  border: 0.5px solid var(--axis-red); border-radius: 8px;
+  padding: 8px 14px; font-size: 12px; font-weight: 500;
+  cursor: pointer; flex: 1; text-align: center;
+}
+
+.los-banner {
+  background: var(--axis-dark); color: var(--axis-white);
+  border-radius: 10px; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.los-page { font-size: 12px; opacity: 0.75; }
+.los-field { font-size: 14px; font-weight: 500; }
+.los-indicator {
+  background: var(--axis-pink); color: var(--axis-white);
+  font-size: 10px; padding: 3px 8px; border-radius: 20px;
+}
+
+.los-form { background: var(--axis-white); border: 0.5px solid var(--axis-border); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+.los-form-header { padding: 10px 14px; border-bottom: 0.5px solid var(--axis-border); background: var(--axis-gray); font-size: 12px; color: var(--axis-muted); }
+.los-field-row { padding: 12px 14px; border-bottom: 0.5px solid var(--axis-border); }
+.los-field-row:last-child { border-bottom: none; }
+.los-field-label { font-size: 11px; color: var(--axis-muted); margin-bottom: 4px; }
+.los-field-value {
+  border: 0.5px solid var(--axis-border); border-radius: 6px;
+  padding: 8px 10px; font-size: 13px; color: var(--axis-text);
+  background: var(--axis-white); display: flex; align-items: center;
+  justify-content: space-between;
+}
+.los-field-value.active { border-color: var(--axis-red); box-shadow: 0 0 0 2px rgba(151,20,77,0.12); }
+
+.chat-bubble-customer {
+  background: var(--axis-gray);
+  border-radius: 12px 12px 12px 3px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--axis-text);
+  margin-bottom: 4px;
+  max-width: 85%;
+  line-height: 1.5;
+}
+.chat-label { font-size: 10px; color: var(--axis-muted); margin-bottom: 4px; }
+.chat-bubble-bot {
+  background: var(--axis-red);
+  color: var(--axis-white);
+  border-radius: 12px 12px 3px 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  max-width: 85%;
+  margin-left: auto;
+  line-height: 1.5;
+}
+.chat-bot-label { font-size: 10px; color: var(--axis-muted); margin-bottom: 4px; text-align: right; }
+.chat-pair { margin-bottom: 12px; }
+
+.buddy-suggestions {
+  background: rgba(151,20,77,0.06);
+  border: 0.5px solid rgba(151,20,77,0.2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+.buddy-label { font-size: 11px; color: var(--axis-red); font-weight: 500; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.buddy-suggestion {
+  background: var(--axis-white);
+  border: 0.5px solid rgba(151,20,77,0.2);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--axis-text);
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.12s;
+  line-height: 1.4;
+}
+.buddy-suggestion:last-child { margin-bottom: 0; }
+.buddy-suggestion:hover { background: var(--axis-red-light); }
+
+.tech-screen { display: flex; flex-direction: column; gap: 12px; }
+.error-card {
+  background: #FFF5F5;
+  border: 0.5px solid #FCC;
+  border-radius: 10px;
+  padding: 14px;
+}
+.error-code { font-family: monospace; font-size: 12px; color: #C0392B; background: #FFE5E5; padding: 4px 8px; border-radius: 4px; display: inline-block; margin-bottom: 8px; }
+.error-title { font-size: 14px; font-weight: 500; color: var(--axis-text); margin-bottom: 4px; }
+.error-desc { font-size: 12px; color: var(--axis-muted); line-height: 1.5; }
+
+.status-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.status-item {
+  background: var(--axis-white);
+  border: 0.5px solid var(--axis-border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+.status-service { font-size: 11px; color: var(--axis-muted); margin-bottom: 4px; }
+.status-badge {
+  display: inline-block;
+  font-size: 11px; font-weight: 500;
+  padding: 3px 10px; border-radius: 20px;
+}
+.status-up { background: #E8F5E9; color: var(--axis-green); }
+.status-down { background: #FFEBEE; color: #C62828; }
+.status-slow { background: #FFF3E0; color: var(--axis-amber); }
+
+.bot-reply-card {
+  background: var(--axis-dark);
+  border-radius: 10px;
+  padding: 14px;
+  color: var(--axis-white);
+}
+.bot-reply-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.bot-avatar {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--axis-red);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.bot-name { font-size: 12px; font-weight: 500; }
+.bot-reply-text { font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.9); margin-bottom: 10px; }
+.bot-eta {
+  background: rgba(255,255,255,0.08);
+  border-radius: 6px; padding: 8px 10px;
+  font-size: 12px; color: rgba(255,255,255,0.7);
+  display: flex; align-items: center; gap: 8px;
+}
+.eta-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; flex-shrink: 0; }
+
+.section-label {
+  font-size: 11px; font-weight: 500;
+  color: var(--axis-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+</style>
+
+<h2 class="sr-only">RM Buddy prototype app for Axis Bank — AI assistant with pre-call, in-call, and recovery screens</h2>
+
+<div class="app-shell">
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <div class="axis-logo">AXIS</div>
+      <div>
+        <div class="top-bar-title">RM Buddy</div>
+        <div class="top-bar-sub">AI Assistant · Powered by creditX</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="status-dot"></div>
+      <span style="color:rgba(255,255,255,0.75);font-size:11px">Live</span>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showScreen('precall',this)">
+      <i class="ti ti-sun" aria-hidden="true"></i> Pre-call
+    </div>
+    <div class="nav-tab" onclick="showScreen('incall',this)">
+      <i class="ti ti-device-desktop" aria-hidden="true"></i> In-call
+    </div>
+    <div class="nav-tab" onclick="showScreen('recovery',this)">
+      <i class="ti ti-tool" aria-hidden="true"></i> Recovery
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- PRE-CALL SCREEN -->
+    <div class="screen active" id="screen-precall">
+      <div class="digest-header">
+        <div class="digest-date">Friday, 16 May 2026 · Good morning</div>
+        <div class="digest-title">Morning Digest — 8 customers today</div>
+        <div class="digest-subtitle">AI has prioritised your call list</div>
+      </div>
+
+      <div class="section-label">Smart alerts</div>
+      <div class="alert-cards">
+        <div class="alert-card" onclick="loadScript('sharma')">
+          <div class="alert-icon red"><i class="ti ti-alert-triangle" style="color:#97144D;font-size:18px" aria-hidden="true"></i></div>
+          <div class="alert-body">
+            <div class="alert-name">Ramesh Sharma · Home Loan</div>
+            <div class="alert-detail">High roll-forward risk · Act within 24 hrs · Prefers Hindi</div>
+          </div>
+          <span class="alert-badge badge-red">Urgent</span>
+        </div>
+        <div class="alert-card" onclick="loadScript('gupta')">
+          <div class="alert-icon amber"><i class="ti ti-credit-card" style="color:#C96A00;font-size:18px" aria-hidden="true"></i></div>
+          <div class="alert-body">
+            <div class="alert-name">Priya Gupta · Personal Loan</div>
+            <div class="alert-detail">Likely to pay digitally · Best time 5–7 PM · Save field visit</div>
+          </div>
+          <span class="alert-badge badge-amber">Digital</span>
+        </div>
+        <div class="alert-card" onclick="loadScript('patel')">
+          <div class="alert-icon green"><i class="ti ti-heart" style="color:#1A8754;font-size:18px" aria-hidden="true"></i></div>
+          <div class="alert-body">
+            <div class="alert-name">Anil Patel · Business Loan</div>
+            <div class="alert-detail">Soft handling · Second reminder usually works · Morning caller</div>
+          </div>
+          <span class="alert-badge badge-green">Soft</span>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:4px">AI-generated script</div>
+      <div class="script-card">
+        <div class="script-header">
+          <i class="ti ti-message-circle" style="color:#97144D;font-size:16px" aria-hidden="true"></i>
+          <div class="script-header-text" id="script-customer-name">Ramesh Sharma · Conversion: 72% ↑</div>
+        </div>
+        <div class="script-body">
+          <div class="script-lang-pills">
+            <div class="lang-pill active" onclick="setLang(this,'hi')">Hindi</div>
+            <div class="lang-pill" onclick="setLang(this,'en')">English</div>
+            <div class="lang-pill" onclick="setLang(this,'bn')">Bengali</div>
+          </div>
+          <div class="script-text" id="script-text">
+            "नमस्ते श्री शर्मा, हम आपकी वर्तमान परिस्थिति को समझते हैं। हम आपकी मदद के लिए यहाँ हैं।"
+          </div>
+          <div class="script-why" id="script-why">
+            <i class="ti ti-info-circle" style="font-size:13px;vertical-align:-1px" aria-hidden="true"></i>
+            Prefers Hindi · Responds well on WhatsApp 5–7 PM · Pays after second reminder with soft approach
+          </div>
+          <div class="script-actions">
+            <button class="btn-primary" onclick="sendPrompt('How should I handle objections from Ramesh Sharma?')">Use in call ↗</button>
+            <button class="btn-secondary">Send on WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-CALL SCREEN -->
+    <div class="screen" id="screen-incall">
+      <div class="los-banner">
+        <div>
+          <div class="los-page">Loan Origination System · Home Loan Application</div>
+          <div class="los-field">Customer Onboarding · Step 2 of 5</div>
+        </div>
+        <div class="los-indicator">Live assist</div>
+      </div>
+
+      <div class="los-form">
+        <div class="los-form-header">Business details — Axis Bank LOS</div>
+        <div class="los-field-row">
+          <div class="los-field-label">Business type</div>
+          <div class="los-field-value active">
+            <span style="color:#97144D;font-size:12px">Select business type...</span>
+            <i class="ti ti-chevron-down" style="font-size:14px;color:#97144D" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="los-field-row">
+          <div class="los-field-label">Address proof type</div>
+          <div class="los-field-value">
+            <span style="color:var(--axis-muted);font-size:12px">Select document...</span>
+            <i class="ti ti-chevron-down" style="font-size:14px;color:var(--axis-muted)" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="los-field-row">
+          <div class="los-field-label">Annual income (₹)</div>
+          <div class="los-field-value">
+            <span style="color:var(--axis-muted);font-size:12px">Enter amount...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Live conversation</div>
+      <div class="chat-pair">
+        <div class="chat-label">Customer</div>
+        <div class="chat-bubble-customer">"I have a general store shop in my name."</div>
+      </div>
+      <div class="chat-pair">
+        <div class="chat-bot-label">RM Buddy</div>
+        <div class="chat-bubble-bot">Select <strong>Sole Proprietorship</strong> — that's the closest match for a shop in your name.</div>
+      </div>
+      <div class="chat-pair">
+        <div class="chat-label">Customer</div>
+        <div class="chat-bubble-customer">"I only have an electricity bill at the moment, is that okay?"</div>
+      </div>
+      <div class="chat-pair">
+        <div class="chat-bot-label">RM Buddy</div>
+        <div class="chat-bubble-bot">Electricity bill isn't accepted here. <strong>Aadhaar</strong> is easiest if his address is updated — check with the customer.</div>
+      </div>
+
+      <div class="buddy-suggestions">
+        <div class="buddy-label">
+          <i class="ti ti-sparkles" style="font-size:14px" aria-hidden="true"></i>
+          RM Buddy suggestions
+        </div>
+        <div class="buddy-suggestion" onclick="sendPrompt('What documents are needed if the customer only has a rental agreement?')">
+          What if customer has only a rental agreement? ↗
+        </div>
+        <div class="buddy-suggestion" onclick="sendPrompt('What is the minimum annual income for a home loan at Axis Bank?')">
+          Minimum income requirement for this product? ↗
+        </div>
+      </div>
+    </div>
+
+    <!-- RECOVERY SCREEN -->
+    <div class="screen" id="screen-recovery">
+      <div class="tech-screen">
+        <div class="error-card">
+          <div class="error-code">AADHAAR_OTP_UIDAI_ERR_504</div>
+          <div class="error-title">Aadhaar OTP not delivered</div>
+          <div class="error-desc">Customer is unable to receive the OTP for Aadhaar verification. This is a UIDAI upstream issue — not a customer or device problem.</div>
+        </div>
+
+        <div>
+          <div class="section-label">Live service status</div>
+          <div class="status-grid">
+            <div class="status-item">
+              <div class="status-service">UIDAI</div>
+              <div class="status-badge status-down">Down</div>
+            </div>
+            <div class="status-item">
+              <div class="status-service">NPCI</div>
+              <div class="status-badge status-up">Operational</div>
+            </div>
+            <div class="status-item">
+              <div class="status-service">Bureau</div>
+              <div class="status-badge status-slow">Slow</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bot-reply-card">
+          <div class="bot-reply-header">
+            <div class="bot-avatar"><i class="ti ti-robot" style="color:#fff;font-size:16px" aria-hidden="true"></i></div>
+            <div class="bot-name">RM Buddy · Tech Support</div>
+          </div>
+          <div class="bot-reply-text">
+            UIDAI services are currently down — this is confirmed from the UIDAI support intimation. Expected recovery by 12:30 PM (~30 minutes from now). This is safe to share with the customer — it's not their fault.
+          </div>
+          <div class="bot-eta">
+            <div class="eta-dot"></div>
+            I'll notify you the moment UIDAI is back. Continue with other fields in the meantime.
+          </div>
+        </div>
+
+        <div class="buddy-suggestions">
+          <div class="buddy-label">
+            <i class="ti ti-bulb" style="font-size:14px" aria-hidden="true"></i>
+            Recovery options
+          </div>
+          <div class="buddy-suggestion" onclick="sendPrompt('What workaround can I use if Aadhaar OTP keeps failing for this customer?')">
+            What workaround can I use while UIDAI is down? ↗
+          </div>
+          <div class="buddy-suggestion" onclick="sendPrompt('How do I explain the UIDAI delay to a customer without causing concern?')">
+            How do I explain this delay to the customer? ↗
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function showScreen(name, tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  tab.classList.add('active');
+}
+
+const scripts = {
+  sharma: {
+    name: "Ramesh Sharma · Conversion: 72% ↑",
+    hi: '"नमस्ते श्री शर्मा, हम आपकी वर्तमान परिस्थिति को समझते हैं। हम आपकी मदद के लिए यहाँ हैं।"',
+    en: '"Good morning Mr Sharma, we understand your current situation and are here to support you."',
+    bn: '"নমস্কার শর্মা সাহেব, আমরা আপনার পরিস্থিতি বুঝি এবং সাহায্য করতে এখানে আছি।"',
+    why: "Prefers Hindi · Responds well on WhatsApp 5–7 PM · Pays after second reminder with soft approach"
+  },
+  gupta: {
+    name: "Priya Gupta · Conversion: 68% ↑",
+    hi: '"नमस्ते प्रिया जी, आपकी किस्त की तारीख नजदीक आ रही है। क्या आप UPI से भुगतान करना चाहेंगी?"',
+    en: '"Hello Ms Gupta, your EMI is due soon. Would you like to pay via UPI today — it takes less than a minute."',
+    bn: '"নমস্কার প্রিয়া দি, আপনার ইএমআই তারিখ কাছে আসছে। ইউপিআই দিয়ে পেমেন্ট করবেন?"',
+    why: "Likely to pay digitally · Best contact 5–7 PM via WhatsApp · Save field visit"
+  },
+  patel: {
+    name: "Anil Patel · Conversion: 61% ↑",
+    hi: '"नमस्ते अनिल भाई, मुझे पता है आपका काम व्यस्त रहता है। बस एक मिनट में हम इसे सुलझा सकते हैं।"',
+    en: '"Good morning Anil bhai, I know you are busy. We can sort this out in just one minute — no trouble at all."',
+    bn: '"নমস্কার অনিল ভাই, আপনি ব্যস্ত জানি। মাত্র এক মিনিটে মিটিয়ে নেওয়া যাবে।"',
+    why: "Soft handling required · Morning caller · Second reminder usually works · Field visit not needed"
+  }
+};
+
+let currentCustomer = 'sharma';
+let currentLang = 'hi';
+
+function loadScript(customer) {
+  currentCustomer = customer;
+  const s = scripts[customer];
+  document.getElementById('script-customer-name').textContent = s.name;
+  document.getElementById('script-text').textContent = s[currentLang];
+  document.getElementById('script-why').innerHTML = '<i class="ti ti-info-circle" style="font-size:13px;vertical-align:-1px" aria-hidden="true"></i> ' + s.why;
+}
+
+function setLang(el, lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const s = scripts[currentCustomer];
+  document.getElementById('script-text').textContent = s[lang];
+}
+</script>
